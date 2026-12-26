@@ -1,49 +1,54 @@
-CUSTOMER INTERACTION GAP DETECTOR — PYTHON + HTML AI PROTOTYPE
+CUSTOMER ANALYTICS — CUSTOMER INTERACTION GAP DETECTOR
 
-WHAT IT DOES
-Upload two CSV files: (1) external interaction records and (2) CRM activity records. Python/Flask compares likely records by customer ID/date. The OpenAI Responses API interprets notes, identifies possible customer commitments, flags possible missing activities/follow-up tasks, and suggests actions.
+OVERVIEW
+An AI-assisted CRM data-quality prototype that compares authorized external interaction exports (calls, emails, WhatsApp messages and meetings) with CRM activity exports. It highlights interactions that may be missing from the CRM, identifies possible customer commitments and flags follow-up tasks that may need review.
 
-IMPORTANT
-- No demo data is preloaded.
-- This version is NOT connected to live Zoho CRM. It uses CSV exports.
-- It does not automatically read WhatsApp, emails, or phone calls.
-- Findings require human verification.
-- Uploaded files are not saved to disk by this app, but record text is sent to the AI API. Use anonymized or synthetic data and only data you are authorized to process.
-- API usage may incur charges.
-- Prototype limit: 60 external rows and 180 CRM rows per run.
+HOW IT WORKS
+1. Upload an external interaction CSV and a CRM activity CSV.
+2. Python/Flask and pandas normalize the column names and prepare the rows.
+3. Candidate CRM records are identified using customer ID and a configurable date window (same date or within +/- 1, 2 or 3 days).
+4. Gemini AI compares the meaning of the external interaction with candidate CRM activities, checks for possible commitments and follow-up tasks, and returns structured findings.
+5. The results dashboard groups records as matched, potential_missing, follow_up_gap or needs_review, with a reason, suggested action and confidence indicator.
+6. If Gemini is unavailable, a local rule-based fallback provides preliminary findings for human review.
 
-WINDOWS SETUP
+TECHNOLOGY
+- Frontend: HTML and CSS (Jinja-rendered Flask template)
+- Backend: Python, Flask and pandas
+- AI analysis: Google Gemini API using the google-genai SDK
+- Deployment: Render
+- Inputs: CSV exports from external interaction logs and CRM activities
+
+RUN LOCALLY
 1. Install Python 3.10 or newer.
-2. Extract this ZIP.
-3. Open the extracted folder in File Explorer. Click the address bar, type cmd, press Enter.
-4. Run:
-   py -m venv .venv
-   .venv\Scripts\activate
-   py -m pip install -r requirements.txt
-5. Create an OpenAI API key in the OpenAI API platform. ChatGPT subscription and API billing are separate.
-6. In the same Command Prompt window, set your key (replace placeholder):
-   set OPENAI_API_KEY=your_api_key_here
-   Do NOT paste the key into app.py or HTML, and do not share it.
-7. Start:
-   py app.py
-8. Open:
-   http://127.0.0.1:5000
-9. Upload the two CSV files and click "Analyse interactions with AI".
-10. Stop with Ctrl+C in the command prompt.
+2. Create and activate a virtual environment:
+   python -m venv .venv
+   Windows: .venv\Scripts\activate
+   macOS/Linux: source .venv/bin/activate
+3. Install dependencies:
+   pip install -r requirements.txt
+4. Set your Gemini API key as an environment variable:
+   Windows PowerShell: $env:GEMINI_API_KEY="your_key"
+   Windows CMD: set GEMINI_API_KEY=your_key
+   macOS/Linux: export GEMINI_API_KEY="your_key"
+5. Optional model setting (defaults to gemini-2.5-flash):
+   GEMINI_MODEL=gemini-2.5-flash
+6. Start the application:
+   python app.py
+7. Open http://127.0.0.1:5000
 
-CSV COLUMNS
-External CSV: customer_id, interaction_date (or date), channel, interaction_text (or message/notes), deal_id (optional)
-CRM CSV: customer_id, activity_date (or date), activity_type, notes (or description/summary), deal_id (optional), follow_up_task (optional), task_due_date (optional)
-Use consistent customer IDs and preferably YYYY-MM-DD dates.
+CSV INPUTS
+External interactions: customer_id, interaction_date, channel, interaction_text, deal_id (deal_id optional).
+CRM activities: customer_id, activity_date, activity_type, notes, deal_id, follow_up_task, task_due_date (optional fields accepted).
+The application also accepts common alternative names for customer ID, date, channel and text columns.
 
-MODEL
-Default model setting is OPENAI_MODEL=gpt-5.5. If your API account does not have access to that model, set OPENAI_MODEL to a model available to your account in the same terminal before starting the app.
+PROTOTYPE LIMITATIONS
+- This version uses CSV exports; it is not connected to a live Zoho CRM instance.
+- It does not automatically read WhatsApp, email inboxes or phone calls.
+- Current application limits are 60 external interaction rows and 180 CRM activity rows per run.
+- Uploaded CSV files are processed in memory and are not saved to disk by the application. When Gemini is available, relevant record text is sent to the configured Gemini API.
+- Use synthetic/anonymized identifiers and only upload data you are authorized to process.
+- Results are recommendations for review, not proof of a CRM error. Verify findings before updating CRM records.
+- AI API usage may incur charges depending on your provider/account.
 
-WHAT TO TELL YOUR PROFESSOR
-"The prototype uses Python and Flask for the backend, HTML for the dashboard, and the OpenAI Responses API for AI-based interpretation. Python first narrows possible CRM matches by customer ID and date. The AI then evaluates message meaning, identifies potential commitments and follow-up gaps, and recommends actions. This version demonstrates the workflow using CSV uploads; live Zoho CRM integration is a future development step."
-
-TROUBLESHOOTING
-OPENAI_API_KEY error: set the environment variable in the same terminal and restart.
-Authentication/quota error: verify the API key and API billing/limits.
-Model access error: set OPENAI_MODEL to a model enabled for your API account.
-CSV error: include customer ID and date columns; interaction text/notes are strongly recommended.
+PROJECT POSITIONING
+Customer Interaction Gap Detector demonstrates how customer analytics and AI-assisted review can improve visibility of CRM data quality, customer commitments and follow-up execution. Live CRM integration, automated connectors and production-grade access controls are future enhancements.
